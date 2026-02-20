@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Controlling Idea – Full Activity (Intro, R1, R2, R3, Sorting)</title>
+<style>
+  :root{
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --ink:#111827;
+    --muted:#4b5563;
+    --accent:#2563eb;
+    --accent-2:#10b981;
+    --warn:#ef4444;
+    --ok:#16a34a;
+    --shadow:0 6px 20px rgba(0,0,0,.08);
+    --line:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{
+    position:sticky;top:0;z-index:10;background:#0f172a;color:#e5e7eb;border-bottom:1px solid #0b1224;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:14px 18px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .title{font-weight:700;letter-spacing:.3px}
+  .nav{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{
+    border:1px solid #1f2937;background:#111827;color:#e5e7eb;border-radius:10px;padding:10px 14px;cursor:pointer
+  }
+  .btn.secondary{background:#0b1224;border-color:#263146}
+  .btn.ghost{background:transparent;border-color:#374151;color:#e5e7eb}
+  .btn.light{background:#fff;color:#111827;border-color:#cbd5e1}
+  .btn:focus{outline:3px solid #93c5fd;outline-offset:2px}
+  main{padding:16px}
+  section{display:none}
+  section.active{display:block}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  @media (min-width:900px){ .grid-2{grid-template-columns:1.2fr .8fr} .grid-2-eq{grid-template-columns:1fr 1fr} }
+  .h2{margin:.2rem 0 0 0}
+  .note{color:var(--muted);font-size:.95rem}
+  .small{font-size:.85rem;color:var(--muted)}
+  .pill{display:inline-block;font-size:.75rem;border:1px solid #e5e7eb;border-radius:999px;padding:2px 8px;color:#374151;background:#f8fafc}
+  .shadow{box-shadow:var(--shadow)}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .space{height:8px}
+  /* Intro “graphic novel” bubbles */
+  .bubble{position:relative;background:#ffffff;border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);border:1px solid #e5e7eb}
+  .bubble:after{content:"";position:absolute;left:24px;bottom:-10px;border-width:10px;border-style:solid;border-color:#ffffff transparent transparent transparent;filter:drop-shadow(0 3px 1px rgba(0,0,0,.06))}
+  .bubble .tag{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .bubble h3{margin:.2rem 0 .4rem 0;font-size:1.05rem}
+  .bubble p{margin:.2rem 0;font-size:.98rem}
+  .hero{background:linear-gradient(180deg,#dbeafe,transparent 70%), var(--card);border:1px solid #dbeafe;border-radius:16px;padding:18px}
+  .tips{display:grid;gap:10px;margin-top:12px}
+  .tips .mini{display:flex;gap:10px;align-items:flex-start;background:#f1f5f9;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px}
+  .emoji{font-size:1.15rem}
+  /* Text + paragraph zones */
+  .para{background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;padding:12px}
+  .para h4{margin:.2rem 0 .4rem 0}
+  .dropwrap{margin-top:8px;border:2px dashed #cbd5e1;border-radius:12px;min-height:54px;display:flex;align-items:center;gap:8px;padding:8px}
+  .dropwrap.drop{border-color:#93c5fd;background:#eff6ff}
+  .card{background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:flex-start}
+  .drag{cursor:grab;user-select:none}
+  .answer{font-weight:600}
+  .right{color:#16a34a}
+  .wrong{color:#ef4444}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .board{display:grid;gap:16px}
+  @media (min-width:900px){ .board{grid-template-columns:1fr 1fr} }
+  .status{margin-top:10px}
+  /* Sorting Cards zones */
+  .zone{background:var(--card);border:2px dashed #d1d5db;border-radius:16px;padding:12px;min-height:220px}
+  .zone.drop{border-style:solid;border-color:#c7d2fe}
+  .cards{display:grid;gap:10px}
+  .kbd{padding:.1rem .35rem;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:6px;background:#fff;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace}
+  textarea, input[type="text"]{width:100%;padding:10px;border-radius:10px;border:1px solid #cbd5e1}
+  .rubric{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="title">Controlling Idea – Full Activity</div>
+    <nav class="nav" aria-label="Sections">
+      <button class="btn" data-nav="intro">Intro</button>
+      <button class="btn secondary" data-nav="r1">Round 1</button>
+      <button class="btn secondary" data-nav="r2">Round 2</button>
+      <button class="btn secondary" data-nav="r3">Round 3</button>
+      <button class="btn secondary" data-nav="sort">Sorting Cards</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- INTRO PAGE: Notes (graphic-novel style) -->
+  <section id="intro" class="active">
+    <div class="hero">
+      <h2 class="h2">Intro: What is a <em>Controlling Idea</em>?</h2>
+      <p class="note">Quick, clean notes in speech bubbles — just what students need to start.</p>
+    </div>
+    <div class="grid grid-2-eq" style="margin-top:14px">
+      <div class="panel stack">
+        <div class="bubble">
+          <div class="tag">Student</div>
+          <h3>“So… what does <em>controlling idea</em> mean?”</h3>
+          <p><strong>The controlling idea is the big message</strong> the author wants you to understand about a topic.</p>
+        </div>
+        <div class="bubble">
+          <div class="tag">Teacher</div>
+          <h3>How to spot it</h3>
+          <p>Look for an idea that <strong>shows up again and again</strong> across the text—even if the words change.</p>
+        </div>
+        <div class="bubble">
+          <div class="tag">Student</div>
+          <h3>What it’s not</h3>
+          <p>Not one detail. Not just the topic. It’s the <strong>message</strong> the author proves with the whole text.</p>
+        </div>
+      </div>
+      <div class="panel stack">
+        <div class="bubble">
+          <div class="tag">Teacher</div>
+          <h3>STAAR thinking</h3>
+          <p>Ask: <strong>How do all the paragraphs connect</strong> to the same message?</p>
+        </div>
+        <div class="bubble">
+          <div class="tag">Student</div>
+          <h3>Sentence frame</h3>
+          <p><em>“This text shows that ______ because ______.”</em></p>
+        </div>
+        <div class="bubble">
+          <div class="tag">Teacher</div>
+          <h3>Quality check</h3>
+          <p>If the idea doesn’t fit <strong>every paragraph</strong>, it’s not the controlling idea.</p>
+        </div>
+      </div>
+    </div>
+    <div class="tips">
+      <div class="mini"><span class="emoji">🔎</span><div><strong>Look-fors:</strong> repeated idea, examples that build one message, a conclusion that echoes it.</div></div>
+      <div class="mini"><span class="emoji">🚫</span><div><strong>Not it:</strong> one-off facts or details that don’t echo through the text.</div></div>
+      <div class="mini"><span class="emoji">🧠</span><div><strong>Relational thinking:</strong> Hold multiple parts and see how they relate to one message.</div></div>
+    </div>
+  </section>
+
+  <!-- ROUND 1: Directly Stated -->
+  <section id="r1">
+    <div class="panel">
+      <h2 class="h2">Round 1 — Controlling Idea is Directly Stated</h2>
+      <p class="note">Read the text. Then drag the correct controlling idea to <strong>each paragraph</strong>. The right idea is stated directly somewhere and appears across the whole text.</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:12px">
+      <div class="stack" id="r1-text"></div>
+
+      <div class="panel">
+        <div><span class="pill">Controlling Idea Choices</span></div>
+        <div class="space"></div>
+        <div id="r1-bank" class="stack"></div>
+        <div class="controls">
+          <button class="btn light" id="r1-hint">Show Hint</button>
+          <button class="btn" id="r1-check">Check Answers</button>
+          <button class="btn secondary" id="r1-reset">Reset</button>
+        </div>
+        <div class="status" id="r1-status"></div>
+        <p class="small">Tip: The correct idea can be used more than once. Distractors cannot.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUND 2: Inferred -->
+  <section id="r2">
+    <div class="panel">
+      <h2 class="h2">Round 2 — Controlling Idea Must Be Inferred</h2>
+      <p class="note">This version <strong>does not state</strong> the message directly. Choose the best controlling idea and drag it to each paragraph.</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:12px">
+      <div class="stack" id="r2-text"></div>
+
+      <div class="panel">
+        <div><span class="pill">Inferred Controlling Idea Choices</span></div>
+        <div class="space"></div>
+        <div id="r2-bank" class="stack"></div>
+        <div class="controls">
+          <button class="btn light" id="r2-hint">Show Hint</button>
+          <button class="btn" id="r2-check">Check Answers</button>
+          <button class="btn secondary" id="r2-reset">Reset</button>
+        </div>
+        <div class="status" id="r2-status"></div>
+        <p class="small">Remember: If it doesn’t fit all paragraphs, it’s not the controlling idea.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUND 3: Students Generate Their Own -->
+  <section id="r3">
+    <div class="panel">
+      <h2 class="h2">Round 3 — Write Your Own Controlling Idea</h2>
+      <p class="note">Write a one-sentence controlling idea, then explain how each paragraph supports it.</p>
+    </div>
+    <div class="grid grid-2" style="margin-top:12px">
+      <div class="stack" id="r3-text"></div>
+
+      <div class="panel stack">
+        <label><span class="pill">Your Controlling Idea</span></label>
+        <input type="text" id="r3-idea" placeholder="This text shows that _____ because _____." aria-label="Your controlling idea" />
+        <div class="rubric small">
+          <strong>Checklist:</strong>
+          <ul>
+            <li>Big message (not just a topic)</li>
+            <li>Fits <em>all</em> paragraphs</li>
+            <li>States a relationship or claim</li>
+          </ul>
+        </div>
+
+        <div class="stack" id="r3-evidence"></div>
+
+        <div class="controls">
+          <button class="btn" id="r3-check">Check Completeness</button>
+          <button class="btn secondary" id="r3-reset">Reset</button>
+          <button class="btn light" id="r3-copy">Copy Responses</button>
+          <button class="btn light" id="r3-download">Download .txt</button>
+        </div>
+        <div class="status" id="r3-status"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SORTING CARDS: Extension -->
+  <section id="sort">
+    <div class="panel">
+      <h2 class="h2">Extension — Controlling Idea Sorting Cards</h2>
+      <p class="note">Sort the sentences into <strong>Supports</strong> vs <strong>Does Not Support</strong> for the controlling idea.</p>
+    </div>
+
+    <div class="panel" style="margin:12px 0">
+      <div><span class="pill">Controlling Idea</span></div>
+      <p id="ideaText" style="margin:.5rem 0 0 0;font-weight:600"></p>
+      <p class="small">Source: the community garden passage with <strong>Nia</strong>.</p>
+    </div>
+
+    <div class="board" aria-live="polite">
+      <div class="panel">
+        <h3>Cards to Sort</h3>
+        <div id="bank" class="cards" aria-label="Card bank"></div>
+      </div>
+
+      <div class="panel" role="group" aria-label="Drop zones">
+        <div class="zone" id="supportZone" aria-label="Supports the controlling idea" tabindex="0">
+          <h3>✅ Supports the controlling idea</h3>
+          <div class="cards" id="supportCards"></div>
+        </div>
+        <div class="zone" id="notsupportZone" aria-label="Does not support the controlling idea" tabindex="0" style="margin-top:12px">
+          <h3>❌ Does not support</h3>
+          <div class="cards" id="notsupportCards"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label for="roundSel"><strong>Set:</strong></label>
+      <select id="roundSel" class="btn light" aria-label="Select set">
+        <option value="round1">Set A – Directly Stated</option>
+        <option value="round2">Set B – Inferred</option>
+      </select>
+      <button id="newSet" class="btn light" title="Shuffle and get a new set">New Set</button>
+      <button id="check" class="btn">Check Answers</button>
+      <button id="reset" class="btn secondary">Reset</button>
+    </div>
+
+    <div id="status" class="status" aria-live="assertive"></div>
+  </section>
+
+</main>
+
+<script>
+/* ===================== DATA ===================== */
+
+// Round 1 text (with Nia; includes explicit concluding idea)
+const TEXT_R1 = [
+  "Every day after school, Nia walked past the old community garden and wondered why it always looked so empty. The soil was dry, the benches were broken, and only a few plants managed to survive. She thought it could be something much better.",
+  "One Saturday, Nia decided to ask her neighbors if they would help her fix it. At first, most people were unsure. They were busy or had never gardened before. But Nia explained that improving the garden could make the neighborhood feel more welcoming.",
+  "Slowly, families began to join her. Some people brought tools, others brought seeds, and a few simply offered encouragement. As more hands helped, the garden started to change. Colors returned. The benches were repaired. Even more neighbors came to see the progress.",
+  "By the end of the month, the once-lonely garden had become a gathering place. Nia realized that the garden wasn’t just about plants—it was about people working together to improve their community."
+];
+
+// Round 2 text (with Nia; remove the explicit “working together” statement)
+const TEXT_R2 = [
+  "Every day after school, Nia walked past the old community garden and wondered why it always looked so empty. The soil was dry, the benches were broken, and only a few plants managed to survive. She thought it could be something much better.",
+  "One Saturday, Nia decided to ask her neighbors if they would help her fix it. At first, most people were unsure. They were busy or had never gardened before. But Nia explained that improving the garden could make the neighborhood feel more welcoming.",
+  "Slowly, families began to join her. Some people brought tools, others brought seeds, and a few simply offered encouragement. As more hands helped, the garden started to change. Colors returned. The benches were repaired. Even more neighbors came to see the progress.",
+  "By the end of the month, the once-lonely garden had become a gathering place."
+];
+
+// Round 1 choices (one correct; correct is duplicable to all paragraphs)
+const R1_CHOICES = [
+  {text: "A community can be improved when people work together.", role: "correct", duplicate: true},
+  {text: "Gardening is a relaxing hobby anyone can try.", role: "distractor", duplicate: false},
+  {text: "Old buildings and spaces should be replaced.", role: "distractor", duplicate: false}
+];
+
+// Round 2 (inferred) choices
+const R2_CHOICES = [
+  {text: "Working together strengthens a community.", role: "correct", duplicate: true},
+  {text: "Children should always lead neighborhood projects.", role: "distractor", duplicate: false},
+  {text: "Gardens are difficult to maintain without experience.", role: "distractor", duplicate: false}
+];
+
+// Sorting cards data (extension)
+const SORT_ROUNDS = {
+  round1: {
+    idea: "A community can be improved when people work together.",
+    cards: [
+      { text: "Nia asked neighbors to help fix the garden.", correct: true },
+      { text: "Families brought tools, seeds, and encouragement.", correct: true },
+      { text: "As more hands helped, the garden started to change.", correct: true },
+      { text: "The garden became a gathering place for neighbors.", correct: true },
+      { text: "Gardening is a relaxing hobby anyone can try.", correct: false },
+      { text: "Old buildings and spaces should be replaced.", correct: false },
+      { text: "Only expert gardeners can fix a garden.", correct: false }
+    ]
+  },
+  round2: {
+    idea: "Working together strengthens a community.",
+    cards: [
+      { text: "Nia explained that improving the garden could make the neighborhood welcoming.", correct: true },
+      { text: "More neighbors came to see the progress and join in.", correct: true },
+      { text: "The garden became a place where people gathered.", correct: true },
+      { text: "The benches were repaired as people pitched in.", correct: true },
+      { text: "Gardens are difficult to maintain without experience.", correct: false },
+      { text: "Children should always lead neighborhood projects.", correct: false },
+      { text: "Buying vegetables is easier than growing them.", correct: false }
+    ]
+  }
+};
+
+/* ===================== NAVIGATION ===================== */
+const sections = {
+  intro: document.getElementById("intro"),
+  r1: document.getElementById("r1"),
+  r2: document.getElementById("r2"),
+  r3: document.getElementById("r3"),
+  sort: document.getElementById("sort")
+};
+document.querySelectorAll("[data-nav]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const target = btn.getAttribute("data-nav");
+    for (const key in sections){
+      sections[key].classList.toggle("active", key === target);
+    }
+    // Focus + scroll
+    sections[target].setAttribute("tabindex","-1");
+    sections[target].focus({preventScroll:true});
+    sections[target].scrollIntoView({behavior:"smooth", block:"start"});
+  });
+});
+
+/* ===================== HELPERS ===================== */
+function el(tag, attrs={}, html=""){
+  const e = document.createElement(tag);
+  for (const k in attrs){
+    if (k==="class") e.className = attrs[k];
+    else if (k.startsWith("data-")) e.setAttribute(k, attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html) e.innerHTML = html;
+  return e;
+}
+function shuffle(arr){
+  const a = [...arr];
+  for (let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+/* ===================== ROUND 1 ===================== */
+const r1TextWrap = document.getElementById("r1-text");
+const r1Bank = document.getElementById("r1-bank");
+const r1Status = document.getElementById("r1-status");
+
+function buildParagraphBlock(idx, text, scope){
+  const para = el("div", {class:"para"});
+  para.appendChild(el("h4", {}, `Paragraph ${idx+1}`));
+  para.appendChild(el("p", {}, text));
+  const dz = el("div", {class:"dropwrap", id:`${scope}-drop-${idx}`, "data-accept": "card"});
+  dz.appendChild(el("span", {class:"small"}, "Drop controlling idea here"));
+  setupDrop(dz, (cardEl)=>{
+    // Only allow one card in the drop zone
+    dz.innerHTML = "";
+    dz.appendChild(cardEl);
+  });
+  para.appendChild(dz);
+  return para;
+}
+
+function buildChoiceCard(choice, scope, key){
+  const c = el("div", {class:"card drag", draggable:"true", id:`${scope}-card-${key}`, "data-role":choice.role, "data-duplicate": String(choice.duplicate)});
+  c.innerHTML = `<div class="pill">Idea</div><div style="flex:1">${choice.text}</div>
+  <div style="display:flex;gap:6px"><button class="btn light" data-move="all">Place in all</button></div>`;
+  c.addEventListener("dragstart", (e)=>{
+    e.dataTransfer.setData("text/plain", c.id);
+    setTimeout(()=>{ c.style.opacity="0.6"; },0);
+  });
+  c.addEventListener("dragend", ()=> c.style.opacity="1");
+  // Quick action: place in all drops (for correct only)
+  c.querySelector("[data-move='all']").addEventListener("click", ()=>{
+    const dup = c.getAttribute("data-duplicate")==="true";
+    const drops = document.querySelectorAll(`[id^='${scope}-drop-']`);
+    drops.forEach(dz=>{
+      if (dup){
+        const clone = c.cloneNode(true);
+        clone.id = `${c.id}-cl-${Math.random().toString(36).slice(2,7)}`;
+        // remove inner button to avoid recursive cloning storm
+        const btn = clone.querySelector("[data-move='all']");
+        if (btn) btn.remove();
+        setupCardDrag(clone);
+        dz.innerHTML = "";
+        dz.appendChild(clone);
+      } else {
+        // move the (single) card to the first drop only
+        if (dz === drops[0]){
+          dz.innerHTML = "";
+          dz.appendChild(c);
+        }
+      }
+    });
+  });
+  setupCardDrag(c);
+  return c;
+}
+
+function setupCardDrag(cardEl){
+  // Already has dragstart/dragend
+  // No extra handlers needed here for now
+}
+
+function setupDrop(zone, onDrop){
+  zone.addEventListener("dragover", (e)=>{ e.preventDefault(); zone.classList.add("drop"); });
+  zone.addEventListener("dragleave", ()=> zone.classList.remove("drop"));
+  zone.addEventListener("drop", (e)=>{
+    e.preventDefault(); zone.classList.remove("drop");
+    const id = e.dataTransfer.getData("text/plain");
+    const card = document.getElementById(id);
+    if (!card) return;
+    const dup = card.getAttribute("data-duplicate")==="true";
+    const role = card.getAttribute("data-role");
+    let toAdd = card;
+    if (dup){
+      // clone and strip "Place in all" button on clones
+      const clone = card.cloneNode(true);
+      clone.id = `${card.id}-cl-${Math.random().toString(36).slice(2,7)}`;
+      const btn = clone.querySelector("[data-move='all']");
+      if (btn) btn.remove();
+      // drag for clone
+      clone.addEventListener("dragstart", (e)=>{
+        e.dataTransfer.setData("text/plain", clone.id);
+        setTimeout(()=>{ clone.style.opacity="0.6"; },0);
+      });
+      clone.addEventListener("dragend", ()=> clone.style.opacity="1");
+      toAdd = clone;
+    }
+    // enforce role/duplicate attributes on clones
+    toAdd.setAttribute("data-role", role);
+    toAdd.setAttribute("data-duplicate", String(dup));
+
+    // Only 1 per drop
+    zone.innerHTML = "";
+    zone.appendChild(toAdd);
+  });
+}
+
+function initR1(){
+  // text
+  r1TextWrap.innerHTML = "";
+  TEXT_R1.forEach((t,i)=>{
+    r1TextWrap.appendChild(buildParagraphBlock(i,t,"r1"));
+  });
+  // bank
+  r1Bank.innerHTML = "";
+  R1_CHOICES.forEach((ch, i)=>{
+    r1Bank.appendChild(buildChoiceCard(ch,"r1", i));
+  });
+  r1Status.textContent = "";
+}
+initR1();
+
+document.getElementById("r1-reset").addEventListener("click", initR1);
+document.getElementById("r1-hint").addEventListener("click", ()=>{
+  r1Status.innerHTML = `<span class="small">Hint: Find where the author <strong>states the message</strong> (Paragraph 4), then notice how Paragraphs 1–3 <strong>build evidence</strong> toward it.</span>`;
+});
+document.getElementById("r1-check").addEventListener("click", ()=>{
+  let correct = 0;
+  const total = TEXT_R1.length;
+  for (let i=0;i<total;i++){
+    const dz = document.getElementById(`r1-drop-${i}`);
+    const card = dz.querySelector(".card");
+    if (card && card.getAttribute("data-role")==="correct"){
+      dz.style.borderColor = "#bbf7d0";
+      dz.style.background = "#f0fdf4";
+      correct++;
+    } else {
+      dz.style.borderColor = "#fecaca";
+      dz.style.background = "#fff1f2";
+    }
+  }
+  r1Status.innerHTML = `Score: <strong class="answer ${correct===total?'right':'wrong'}">${correct}/${total}</strong>`;
+});
+
+/* ===================== ROUND 2 (Inferred) ===================== */
+const r2TextWrap = document.getElementById("r2-text");
+const r2Bank = document.getElementById("r2-bank");
+const r2Status = document.getElementById("r2-status");
+
+function initR2(){
+  r2TextWrap.innerHTML = "";
+  TEXT_R2.forEach((t,i)=>{
+    r2TextWrap.appendChild(buildParagraphBlock(i,t,"r2"));
+  });
+  r2Bank.innerHTML = "";
+  R2_CHOICES.forEach((ch,i)=>{
+    r2Bank.appendChild(buildChoiceCard(ch,"r2", i));
+  });
+  r2Status.textContent = "";
+}
+initR2();
+
+document.getElementById("r2-reset").addEventListener("click", initR2);
+document.getElementById("r2-hint").addEventListener("click", ()=>{
+  r2Status.innerHTML = `<span class="small">Hint: Even without a direct statement, look for <strong>repeated evidence</strong> of people combining efforts and the community changing together.</span>`;
+});
+document.getElementById("r2-check").addEventListener("click", ()=>{
+  let correct = 0;
+  const total = TEXT_R2.length;
+  for (let i=0;i<total;i++){
+    const dz = document.getElementById(`r2-drop-${i}`);
+    const card = dz.querySelector(".card");
+    if (card && card.getAttribute("data-role")==="correct"){
+      dz.style.borderColor = "#bbf7d0";
+      dz.style.background = "#f0fdf4";
+      correct++;
+    } else {
+      dz.style.borderColor = "#fecaca";
+      dz.style.background = "#fff1f2";
+    }
+  }
+  r2Status.innerHTML = `Score: <strong class="answer ${correct===total?'right':'wrong'}">${correct}/${total}</strong>`;
+});
+
+/* ===================== ROUND 3 (Student-generated) ===================== */
+const r3TextWrap = document.getElementById("r3-text");
+const r3Idea = document.getElementById("r3-idea");
+const r3EvidenceWrap = document.getElementById("r3-evidence");
+const r3Status = document.getElementById("r3-status");
+
+function initR3(){
+  // Show the inferred version to avoid “giving it away”
+  r3TextWrap.innerHTML = "";
+  TEXT_R2.forEach((t,i)=>{
+    const para = el("div", {class:"para"});
+    para.appendChild(el("h4", {}, `Paragraph ${i+1}`));
+    para.appendChild(el("p", {}, t));
+    r3TextWrap.appendChild(para);
+  });
+  // Evidence fields
+  r3EvidenceWrap.innerHTML = "";
+  for (let i=0;i<TEXT_R2.length;i++){
+    const box = el("div", {class:"panel"});
+    box.appendChild(el("div", {}, `<span class="pill">Paragraph ${i+1} — How does it support your controlling idea?</span>`));
+    box.appendChild(el("div", {class:"space"}));
+    const ta = el("textarea", {rows:"3", id:`r3-evi-${i}`, placeholder:"Explain the connection. Use a short quote or detail + explain how it proves your idea."});
+    box.appendChild(ta);
+    r3EvidenceWrap.appendChild(box);
+  }
+  r3Idea.value = "";
+  r3Status.textContent = "";
+}
+initR3();
+
+document.getElementById("r3-reset").addEventListener("click", initR3);
+
+document.getElementById("r3-check").addEventListener("click", ()=>{
+  const idea = r3Idea.value.trim();
+  let missing = [];
+  if (idea.length < 8){ missing.push("Write a controlling idea (at least a clear sentence)."); }
+  for (let i=0;i<TEXT_R2.length;i++){
+    const v = (document.getElementById(`r3-evi-${i}`).value||"").trim();
+    if (v.length < 10) missing.push(`Add evidence/explanation for Paragraph ${i+1}.`);
+  }
+  if (missing.length===0){
+    r3Status.innerHTML = `<span class="right">Looks complete! Your next step: check that each paragraph truly supports your idea.</span>`;
+  } else {
+    r3Status.innerHTML = `<span class="wrong">To finish: <ul>${missing.map(m=>`<li>${m}</li>`).join("")}</ul></span>`;
+  }
+});
+
+document.getElementById("r3-copy").addEventListener("click", async ()=>{
+  const text = collectR3Text();
+  try{
+    await navigator.clipboard.writeText(text);
+    r3Status.innerHTML = `<span class="right">Copied to clipboard.</span>`;
+  }catch(e){
+    r3Status.innerHTML = `<span class="wrong">Could not copy (browser blocked). Try Download.</span>`;
+  }
+});
+document.getElementById("r3-download").addEventListener("click", ()=>{
+  const text = collectR3Text();
+  const blob = new Blob([text], {type:"text/plain"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "controlling-idea-responses.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+function collectR3Text(){
+  let out = [];
+  out.push("Student Controlling Idea Activity — Round 3");
+  out.push("");
+  out.push("Controlling Idea:");
+  out.push((r3Idea.value||"").trim());
+  out.push("");
+  for (let i=0;i<TEXT_R2.length;i++){
+    out.push(`Paragraph ${i+1} evidence/explanation:`);
+    out.push((document.getElementById(`r3-evi-${i}`).value||"").trim());
+    out.push("");
+  }
+  return out.join("\n");
+}
+
+/* ===================== SORTING CARDS (Extension) ===================== */
+const ideaText = document.getElementById("ideaText");
+const bank = document.getElementById("bank");
+const supportZone = document.getElementById("supportZone");
+const notsupportZone = document.getElementById("notsupportZone");
+const supportCards = document.getElementById("supportCards");
+const notsupportCards = document.getElementById("notsupportCards");
+const status = document.getElementById("status");
+
+const roundSel = document.getElementById("roundSel");
+const newSetBtn = document.getElementById("newSet");
+const checkBtn = document.getElementById("check");
+const resetBtn = document.getElementById("reset");
+let currentRound = "round1";
+let workingCards = [];
+
+function clearZones(){
+  bank.innerHTML = "";
+  supportCards.innerHTML = "";
+  notsupportCards.innerHTML = "";
+  status.textContent = "";
+}
+
+function renderSortCard(card){
+  const elc = document.createElement("div");
+  elc.className = "card drag";
+  elc.setAttribute("draggable","true");
+  elc.setAttribute("data-id", card.id);
+  elc.innerHTML = `
+    <div class="pill">Sentence</div>
+    <div style="flex:1">${card.text}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn light" data-move="support" title="Move to Supports">Move ✅</button>
+      <button class="btn light" data-move="nosupport" title="Move to Does Not Support">Move ❌</button>
+    </div>
+  `;
+  elc.addEventListener("dragstart", (e)=>{
+    e.dataTransfer.setData("text/plain", String(card.id));
+    setTimeout(()=>{ elc.style.opacity = "0.6"; },0);
+  });
+  elc.addEventListener("dragend", ()=>{ elc.style.opacity = "1"; });
+  elc.querySelectorAll("[data-move]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      if (btn.getAttribute("data-move")==="support"){
+        supportCards.appendChild(elc);
+      } else {
+        notsupportCards.appendChild(elc);
+      }
+    });
+  });
+  return elc;
+}
+
+function setupSortDrop(zone, container){
+  zone.addEventListener("dragover", (e)=>{ e.preventDefault(); zone.classList.add("drop"); });
+  zone.addEventListener("dragleave", ()=> zone.classList.remove("drop"));
+  zone.addEventListener("drop", (e)=>{
+    e.preventDefault();
+    zone.classList.remove("drop");
+    const id = e.dataTransfer.getData("text/plain");
+    const cardEl = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+    if (cardEl) container.appendChild(cardEl);
+  });
+}
+setupSortDrop(supportZone, supportCards);
+setupSortDrop(notsupportZone, notsupportCards);
+
+function loadSortRound(key){
+  currentRound = key;
+  const round = SORT_ROUNDS[key];
+  ideaText.textContent = round.idea;
+  const withIds = round.cards.map((c, idx)=> ({...c, id: `${key}-${idx}-${Math.random().toString(36).slice(2,7)}`}));
+  workingCards = shuffle(withIds);
+  clearZones();
+  workingCards.forEach(c=>{
+    bank.appendChild(renderSortCard(c));
+  });
+}
+
+roundSel.addEventListener("change", ()=> loadSortRound(roundSel.value));
+newSetBtn.addEventListener("click", ()=> loadSortRound(currentRound));
+resetBtn.addEventListener("click", ()=> loadSortRound(currentRound));
+
+checkBtn.addEventListener("click", ()=>{
+  const placedSupport = Array.from(supportCards.querySelectorAll(".card")).map(el=> el.getAttribute("data-id"));
+  const placedNo = Array.from(notsupportCards.querySelectorAll(".card")).map(el=> el.getAttribute("data-id"));
+
+  // Reset visuals
+  document.querySelectorAll("#sort .card").forEach(el=>{
+    el.style.borderColor = "#e5e7eb";
+    el.style.background = "#ffffff";
+  });
+
+  let correctCount = 0;
+  let total = workingCards.length;
+  const map = Object.fromEntries(workingCards.map(c=> [c.id, c.correct]));
+
+  placedSupport.forEach(id=>{
+    if (map[id] === true){ correctCount++; paintSort(id, true); } else { paintSort(id, false); }
+  });
+  placedNo.forEach(id=>{
+    if (map[id] === false){ correctCount++; paintSort(id, true); } else { paintSort(id, false); }
+  });
+
+  const unsorted = bank.querySelectorAll(".card").length;
+  const pct = Math.round((correctCount / total) * 100);
+  status.innerHTML = `
+    <div class="${pct===100 && unsorted===0 ? 'right':'wrong'}">
+      Score: <strong>${correctCount}/${total}</strong> (${pct}%)
+      ${unsorted>0 ? ` • <span class="wrong">${unsorted} not sorted</span>` : ""}
+    </div>
+    <div class="small">Evidence that repeats the idea belongs in ✅ Supports.</div>
+  `;
+});
+
+function paintSort(id, isCorrect){
+  const el = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+  if (!el) return;
+  el.style.borderColor = isCorrect ? "#bbf7d0" : "#fecaca";
+  el.style.background = isCorrect ? "#f0fdf4" : "#fff1f2";
+}
+
+// Initialize default sorting set
+loadSortRound("round1");
+</script>
+</body>
+</html>
+``
